@@ -1,0 +1,22 @@
+name: ALAkrafJetpack
+options:
+  bundleIdPrefix: com.haider.alakraf
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  ALAkrafJetpack:
+    type: application
+    platform: iOS
+    sources:
+      - path: ios
+      - path: WebDemo
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.haider.alakraf.jetpack
+        PRODUCT_NAME: AL-AKRAF JETPACK
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_FILE: ios/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        IPHONEOS_DEPLOYMENT_TARGET: "15.0"
