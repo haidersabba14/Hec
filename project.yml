@@ -11,10 +11,11 @@ targets:
       - path: ios
       - path: WebDemo
         buildPhase: resources
+        type: folder
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.haider.alakraf.jetpack
-        PRODUCT_NAME: AL-AKRAF JETPACK
+        PRODUCT_NAME: ALAkrafJetpack
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         INFOPLIST_FILE: ios/Info.plist
