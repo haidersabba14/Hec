@@ -10,16 +10,31 @@ on:
       - "project.yml"
       - ".github/workflows/build-unsigned-ipa.yml"
 
+concurrency:
+  group: alakraf-jetpack-ios-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: macos-15
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Verify project files
+        run: |
+          test -f project.yml
+          test -f ios/ALAkrafJetpackApp.swift
+          test -f ios/Info.plist
+          test -f WebDemo/index.html
+          test -f WebDemo/style.css
+          test -f WebDemo/game.js
+
       - name: Select Xcode
         run: |
-          XCODE_PATH=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
+          XCODE_PATH=$(find /Applications -maxdepth 1 -name 'Xcode*.app' -print | sort -V | tail -n 1)
+          test -n "$XCODE_PATH"
           sudo xcode-select -s "$XCODE_PATH/Contents/Developer"
           xcodebuild -version
 
@@ -44,13 +59,20 @@ jobs:
             build
 
       - name: Package unsigned IPA
+        shell: bash
         run: |
-          APP_PATH="build/Build/Products/Release-iphoneos/ALAkrafJetpack.app"
-          test -d "$APP_PATH"
+          APP_PATH=$(find build/Build/Products -maxdepth 3 -type d -name '*.app' -path '*Release-iphoneos*' -print -quit)
+          if [ -z "$APP_PATH" ]; then
+            echo "No iOS .app product was created."
+            find build/Build/Products -maxdepth 4 -print || true
+            exit 1
+          fi
+          rm -rf Payload ALAKRAF-JETPACK-UNSIGNED.ipa
           mkdir -p Payload
-          cp -R "$APP_PATH" Payload/
-          /usr/bin/zip -r -y ALAKRAF-JETPACK-UNSIGNED.ipa Payload
+          ditto "$APP_PATH" "Payload/$(basename "$APP_PATH")"
+          /usr/bin/zip -qry ALAKRAF-JETPACK-UNSIGNED.ipa Payload
           unzip -t ALAKRAF-JETPACK-UNSIGNED.ipa
+          test -s ALAKRAF-JETPACK-UNSIGNED.ipa
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
